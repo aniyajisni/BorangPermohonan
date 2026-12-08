@@ -158,6 +158,17 @@ function showError($field, $errors) {
 
         <div class="mb-3">
             <label class="form-label">
+                Email Student <span class="text-danger">*</span>
+            </label>
+
+            <input type="text" name="email_student" class="form-control"
+                   value="<?= e($data['email_student']) ?>">
+
+            <?php showError("email_student", $errors); ?>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
                 Kelas <span class="text-danger">*</span>
             </label>
 
