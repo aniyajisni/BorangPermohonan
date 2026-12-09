@@ -200,7 +200,21 @@ function showError($field, $errors) {
             <?php showError("tarikh_kembali", $errors); ?>
         </div>
 
-      
+        <div class="mb-3">
+            <label class="form-label">
+                Sebab Permohonan <span class="text-danger">*</span>
+            </label>
+
+            <textarea name="sebab" class="form-control"
+                      rows="3"><?= e($data['sebab']) ?></textarea>
+
+            <?php showError("sebab", $errors); ?>
+        </div>
+
+       
+        <button type="submit" class="btn btn-success">
+            Submit
+        </button>
 
     </form>
 
