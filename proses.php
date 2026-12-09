@@ -27,30 +27,75 @@ foreach ($fields as $field) {
 $errors = [];
 
 
+foreach ($fields as $field) {
+    if ($data[$field] == "") {
+        $errors[$field] = "Ruangan ini wajib diisi.";
+    }
+}
 
 
+if ($data["no_ic"] != "" &&
+    !preg_match("/^[0-9]{12}$/", $data["no_ic"])) {
 
-$sql = "INSERT INTO permohonan
-        (id, nama, no_ic, telefon, email, kelas,
-         tarikh_keluar, tarikh_kembali, sebab)
+    $errors["no_ic"] = "No. IC mesti mengandungi 12 digit sahaja.";
+}
 
-        VALUES
-        (1, :nama, :no_ic, :telefon, :email, :email_student, :kelas,
-         :tarikh_keluar, :tarikh_kembali, :sebab)
 
-        ON DUPLICATE KEY UPDATE
-        nama = VALUES(nama),
-        no_ic = VALUES(no_ic),
-        telefon = VALUES(telefon),
-        email = VALUES(email),
-        email_student = VALUES(email_student),
-        kelas = VALUES(kelas),
-        tarikh_keluar = VALUES(tarikh_keluar),
-        tarikh_kembali = VALUES(tarikh_kembali),
-        sebab = VALUES(sebab)";
+if ($data["telefon"] != "" &&
+    !preg_match("/^[0-9]{10,11}$/", $data["telefon"])) {
 
-$stmt = $pdo->prepare($sql);
-$stmt->execute($data);
+    $errors["telefon"] = "No. telefon mesti 10 hingga 11 digit.";
+}
+
+
+if ($data["email"] != "" &&
+    !filter_var($data["email"], FILTER_VALIDATE_EMAIL)) {
+
+    $errors["email"] = "Sila masukkan email yang sah.";
+}
+
+
+function validDate($date) {
+    $d = DateTime::createFromFormat("!Y-m-d", $date);
+
+    return $d && $d->format("Y-m-d") === $date;
+}
+
+
+if ($data["tarikh_keluar"] != "" &&
+    !validDate($data["tarikh_keluar"])) {
+
+    $errors["tarikh_keluar"] = "Tarikh keluar tidak sah.";
+}
+
+
+if ($data["tarikh_kembali"] != "" &&
+    !validDate($data["tarikh_kembali"])) {
+
+    $errors["tarikh_kembali"] = "Tarikh kembali tidak sah.";
+}
+
+
+if (
+    validDate($data["tarikh_keluar"]) &&
+    validDate($data["tarikh_kembali"]) &&
+    $data["tarikh_kembali"] < $data["tarikh_keluar"]
+) {
+    $errors["tarikh_kembali"] =
+        "Tarikh kembali mesti selepas atau sama dengan tarikh keluar.";
+}
+
+
+if (!empty($errors)) {
+
+    $_SESSION["errors"] = $errors;
+    $_SESSION["old_input"] = $data;
+
+    header("Location: index.php");
+    exit;
+}
+
+
 
 // Kembali ke index.php
 header("Location: index.php");
