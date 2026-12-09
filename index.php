@@ -142,8 +142,29 @@ function showError($field, $errors) {
             <input type="text" name="telefon" class="form-control"
                    value="<?= e($data['telefon']) ?>">
 
-            
+            <?php showError("telefon", $errors); ?>
+        </div>
 
+        <div class="mb-3">
+            <label class="form-label">
+                Email <span class="text-danger">*</span>
+            </label>
+
+            <input type="text" name="email" class="form-control"
+                   value="<?= e($data['email']) ?>">
+
+            <?php showError("email", $errors); ?>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Email Student <span class="text-danger">*</span>
+            </label>
+
+            <input type="text" name="email_student" class="form-control"
+                   value="<?= e($data['email_student']) ?>">
+
+           
     </form>
 
 </div>
