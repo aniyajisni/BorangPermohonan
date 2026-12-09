@@ -164,7 +164,44 @@ function showError($field, $errors) {
             <input type="text" name="email_student" class="form-control"
                    value="<?= e($data['email_student']) ?>">
 
-           
+            <?php showError("email_student", $errors); ?>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Kelas <span class="text-danger">*</span>
+            </label>
+
+            <input type="text" name="kelas" class="form-control"
+                   value="<?= e($data['kelas']) ?>">
+
+            <?php showError("kelas", $errors); ?>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Tarikh Keluar <span class="text-danger">*</span>
+            </label>
+
+            <input type="date" name="tarikh_keluar" class="form-control"
+                   value="<?= e($data['tarikh_keluar']) ?>">
+
+            <?php showError("tarikh_keluar", $errors); ?>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Tarikh Kembali <span class="text-danger">*</span>
+            </label>
+
+            <input type="date" name="tarikh_kembali" class="form-control"
+                   value="<?= e($data['tarikh_kembali']) ?>">
+
+            <?php showError("tarikh_kembali", $errors); ?>
+        </div>
+
+      
+
     </form>
 
 </div>
