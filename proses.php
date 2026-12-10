@@ -1,6 +1,11 @@
-
 <?php
 session_start();
+
+// Halang akses terus tanpa menghantar borang
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: index.php");
+    exit;
+}
 
 // Sambungan database
 $pdo = new PDO(
@@ -8,7 +13,6 @@ $pdo = new PDO(
     "root",
     ""
 );
-
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 // Senarai fields
@@ -19,7 +23,6 @@ $fields = [
 
 // Ambil data daripada borang
 $data = [];
-
 foreach ($fields as $field) {
     $data[$field] = trim($_POST[$field] ?? "");
 }
@@ -36,49 +39,42 @@ foreach ($fields as $field) {
 // Semak IC
 if ($data["no_ic"] != "" &&
     !preg_match("/^[0-9]{12}$/", $data["no_ic"])) {
-
     $errors["no_ic"] = "No. IC mesti mengandungi 12 digit sahaja.";
 }
 
 // Semak telefon
 if ($data["telefon"] != "" &&
     !preg_match("/^[0-9]{10,11}$/", $data["telefon"])) {
-
     $errors["telefon"] = "No. telefon mesti 10 hingga 11 digit.";
 }
 
 // Semak email
 if ($data["email"] != "" &&
     !filter_var($data["email"], FILTER_VALIDATE_EMAIL)) {
-
     $errors["email"] = "Sila masukkan email yang sah.";
 }
 
 // Semak email student
 if ($data["email_student"] != "" &&
     !filter_var($data["email_student"], FILTER_VALIDATE_EMAIL)) {
-
     $errors["email_student"] = "Sila masukkan email student yang sah.";
 }
 
 // Function semak tarikh
 function validDate($date) {
     $d = DateTime::createFromFormat("!Y-m-d", $date);
-
     return $d && $d->format("Y-m-d") === $date;
 }
 
 // Semak tarikh keluar
 if ($data["tarikh_keluar"] != "" &&
     !validDate($data["tarikh_keluar"])) {
-
     $errors["tarikh_keluar"] = "Tarikh keluar tidak sah.";
 }
 
 // Semak tarikh kembali
 if ($data["tarikh_kembali"] != "" &&
     !validDate($data["tarikh_kembali"])) {
-
     $errors["tarikh_kembali"] = "Tarikh kembali tidak sah.";
 }
 
@@ -94,7 +90,6 @@ if (
 
 // Jika ada error
 if (!empty($errors)) {
-
     $_SESSION["errors"] = $errors;
     $_SESSION["old_input"] = $data;
 
@@ -121,11 +116,9 @@ setcookie(
 $sql = "INSERT INTO permohonan
 (id, nama, no_ic, telefon, email, email_student,
 kelas, tarikh_keluar, tarikh_kembali, sebab)
-
 VALUES
 (1, :nama, :no_ic, :telefon, :email, :email_student,
 :kelas, :tarikh_keluar, :tarikh_kembali, :sebab)
-
 ON DUPLICATE KEY UPDATE
 nama = VALUES(nama),
 no_ic = VALUES(no_ic),
@@ -143,5 +136,3 @@ $stmt->execute($data);
 // Kembali ke index
 header("Location: index.php");
 exit;
-
-?>

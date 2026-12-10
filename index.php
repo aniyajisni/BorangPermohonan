@@ -1,15 +1,5 @@
-
 <?php
 session_start();
-
-// Sambungan database
-$pdo = new PDO(
-    "mysql:host=localhost;dbname=fasa1_db;charset=utf8mb4",
-    "root",
-    ""
-);
-
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 // Senarai fields
 $fields = [
@@ -20,6 +10,7 @@ $fields = [
 // Data kosong
 $data = array_fill_keys($fields, "");
 $errors = [];
+$dbError = "";
 
 // Pilih sumber data
 $source = $_GET["source"] ?? "";
@@ -40,11 +31,22 @@ if ($source == "session") {
 
 } elseif ($source == "mysql") {
 
-    $stmt = $pdo->query("SELECT * FROM permohonan WHERE id = 1");
-    $mysqlData = $stmt->fetch(PDO::FETCH_ASSOC);
+    try {
+        $pdo = new PDO(
+            "mysql:host=localhost;dbname=fasa1_db;charset=utf8mb4",
+            "root",
+            ""
+        );
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    if ($mysqlData) {
-        $data = array_merge($data, $mysqlData);
+        $stmt = $pdo->query("SELECT * FROM permohonan WHERE id = 1");
+        $mysqlData = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($mysqlData) {
+            $data = array_merge($data, $mysqlData);
+        }
+    } catch (PDOException $e) {
+        $dbError = "Sambungan MySQL gagal: " . $e->getMessage();
     }
 
 } else {
@@ -76,7 +78,9 @@ function showError($field, $errors) {
             . e($errors[$field]) . '</div>';
     }
 }
-?>
+
+// WAJIB: Panggil fail HTML view di sini
+require "borang.view.php";
 
 
 
