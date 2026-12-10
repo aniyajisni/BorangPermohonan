@@ -1,5 +1,4 @@
 
-
 <?php
 session_start();
 
@@ -34,7 +33,7 @@ foreach ($fields as $field) {
     }
 }
 
-// Semak No IC
+// Semak IC
 if ($data["no_ic"] != "" &&
     !preg_match("/^[0-9]{12}$/", $data["no_ic"])) {
 
@@ -64,7 +63,6 @@ if ($data["email_student"] != "" &&
 
 // Function semak tarikh
 function validDate($date) {
-
     $d = DateTime::createFromFormat("!Y-m-d", $date);
 
     return $d && $d->format("Y-m-d") === $date;
@@ -90,13 +88,11 @@ if (
     validDate($data["tarikh_kembali"]) &&
     $data["tarikh_kembali"] < $data["tarikh_keluar"]
 ) {
-
     $errors["tarikh_kembali"] =
         "Tarikh kembali mesti selepas atau sama dengan tarikh keluar.";
-
 }
 
-// Jika terdapat error
+// Jika ada error
 if (!empty($errors)) {
 
     $_SESSION["errors"] = $errors;
@@ -104,13 +100,12 @@ if (!empty($errors)) {
 
     header("Location: index.php");
     exit;
-
 }
 
-// Simpan data dalam Session
+// Simpan dalam Session
 $_SESSION["form_data"] = $data;
 
-// Simpan data dalam Cookies
+// Simpan dalam Cookies
 setcookie(
     "permohonan",
     json_encode($data),
@@ -122,7 +117,7 @@ setcookie(
     ]
 );
 
-// Simpan data dalam MySQL
+// Simpan dalam MySQL
 $sql = "INSERT INTO permohonan
 (id, nama, no_ic, telefon, email, email_student,
 kelas, tarikh_keluar, tarikh_kembali, sebab)
@@ -145,7 +140,7 @@ sebab = VALUES(sebab)";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($data);
 
-// Kembali ke index.php
+// Kembali ke index
 header("Location: index.php");
 exit;
 
