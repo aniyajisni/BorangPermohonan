@@ -75,8 +75,98 @@ function showError($field, $errors) {
 }
 ?>
 
+
+<?php
+session_start();
+
+// Sambungan database
+$pdo = new PDO(
+    "mysql:host=localhost;dbname=fasa1_db;charset=utf8mb4",
+    "root",
+    ""
+);
+
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+// Senarai fields
+$fields = [
+    "nama", "no_ic", "telefon", "email", "email_student",
+    "kelas", "tarikh_keluar", "tarikh_kembali", "sebab"
+];
+
+// Data kosong
+$data = array_fill_keys($fields, "");
+$errors = [];
+
+// Pilihan sumber data
+$source = $_GET["source"] ?? "";
+
+if ($source == "session") {
+
+    $data = array_merge(
+        $data,
+        $_SESSION["form_data"] ?? []
+    );
+
+} elseif ($source == "cookies") {
+
+    if (isset($_COOKIE["permohonan"])) {
+        $cookieData = json_decode($_COOKIE["permohonan"], true);
+
+        if (is_array($cookieData)) {
+            $data = array_merge($data, $cookieData);
+        }
+    }
+
+} elseif ($source == "mysql") {
+
+    $stmt = $pdo->query(
+        "SELECT * FROM permohonan WHERE id = 1"
+    );
+
+    $mysqlData = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($mysqlData) {
+        $data = array_merge($data, $mysqlData);
+    }
+
+} else {
+
+    $data = array_merge(
+        $data,
+        $_SESSION["form_data"] ?? []
+    );
+}
+
+// Paparkan semula input jika ada error
+if (isset($_SESSION["old_input"])) {
+    $data = array_merge($data, $_SESSION["old_input"]);
+    unset($_SESSION["old_input"]);
+}
+
+// Paparkan error
+if (isset($_SESSION["errors"])) {
+    $errors = $_SESSION["errors"];
+    unset($_SESSION["errors"]);
+}
+
+// Function escape
+function e($value) {
+    return htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8");
+}
+
+// Function error
+function showError($field, $errors) {
+    if (isset($errors[$field])) {
+        echo '<div class="text-danger small">'
+            . e($errors[$field]) . '</div>';
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html lang="ms">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -90,7 +180,6 @@ function showError($field, $errors) {
 
 <div class="container mt-4">
 
-    
     <div class="d-flex justify-content-end gap-2 mb-4">
 
         <a href="index.php?source=session"
@@ -104,11 +193,9 @@ function showError($field, $errors) {
 
     </div>
 
-    
     <h3 class="text-center mb-4">
         BORANG PERMOHONAN KELUAR ASRAMA
     </h3>
-
 
     <form action="proses.php" method="POST">
 
@@ -118,7 +205,7 @@ function showError($field, $errors) {
             </label>
 
             <input type="text" name="nama" class="form-control"
-                   value="<?= e($data['nama']) ?>">
+                   value="<?= e($data['nama'] ?? '') ?>">
 
             <?php showError("nama", $errors); ?>
         </div>
@@ -129,7 +216,7 @@ function showError($field, $errors) {
             </label>
 
             <input type="text" name="no_ic" class="form-control"
-                   value="<?= e($data['no_ic']) ?>">
+                   value="<?= e($data['no_ic'] ?? '') ?>">
 
             <?php showError("no_ic", $errors); ?>
         </div>
@@ -140,7 +227,7 @@ function showError($field, $errors) {
             </label>
 
             <input type="text" name="telefon" class="form-control"
-                   value="<?= e($data['telefon']) ?>">
+                   value="<?= e($data['telefon'] ?? '') ?>">
 
             <?php showError("telefon", $errors); ?>
         </div>
@@ -150,8 +237,8 @@ function showError($field, $errors) {
                 Email <span class="text-danger">*</span>
             </label>
 
-            <input type="text" name="email" class="form-control"
-                   value="<?= e($data['email']) ?>">
+            <input type="email" name="email" class="form-control"
+                   value="<?= e($data['email'] ?? '') ?>">
 
             <?php showError("email", $errors); ?>
         </div>
@@ -161,8 +248,8 @@ function showError($field, $errors) {
                 Email Student <span class="text-danger">*</span>
             </label>
 
-            <input type="text" name="email_student" class="form-control"
-                   value="<?= e($data['email_student']) ?>">
+            <input type="email" name="email_student" class="form-control"
+                   value="<?= e($data['email_student'] ?? '') ?>">
 
             <?php showError("email_student", $errors); ?>
         </div>
@@ -173,7 +260,7 @@ function showError($field, $errors) {
             </label>
 
             <input type="text" name="kelas" class="form-control"
-                   value="<?= e($data['kelas']) ?>">
+                   value="<?= e($data['kelas'] ?? '') ?>">
 
             <?php showError("kelas", $errors); ?>
         </div>
@@ -184,7 +271,7 @@ function showError($field, $errors) {
             </label>
 
             <input type="date" name="tarikh_keluar" class="form-control"
-                   value="<?= e($data['tarikh_keluar']) ?>">
+                   value="<?= e($data['tarikh_keluar'] ?? '') ?>">
 
             <?php showError("tarikh_keluar", $errors); ?>
         </div>
@@ -195,7 +282,7 @@ function showError($field, $errors) {
             </label>
 
             <input type="date" name="tarikh_kembali" class="form-control"
-                   value="<?= e($data['tarikh_kembali']) ?>">
+                   value="<?= e($data['tarikh_kembali'] ?? '') ?>">
 
             <?php showError("tarikh_kembali", $errors); ?>
         </div>
@@ -206,12 +293,11 @@ function showError($field, $errors) {
             </label>
 
             <textarea name="sebab" class="form-control"
-                      rows="3"><?= e($data['sebab']) ?></textarea>
+                      rows="3"><?= e($data['sebab'] ?? '') ?></textarea>
 
             <?php showError("sebab", $errors); ?>
         </div>
 
-       
         <button type="submit" class="btn btn-success">
             Submit
         </button>
