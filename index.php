@@ -81,6 +81,3 @@ function showError($field, $errors) {
 
 // WAJIB: Panggil fail HTML view di sini
 require "borang.view.php";
-
-
-

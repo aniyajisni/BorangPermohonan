@@ -100,38 +100,17 @@ if (!empty($errors)) {
 // Simpan dalam Session
 $_SESSION["form_data"] = $data;
 
-// Simpan dalam Cookies
+// Simpan dalam Cookies (5 minit)
 setcookie(
     "permohonan",
     json_encode($data),
     [
-        "expires" => time() + (30 * 24 * 60 * 60),
+        "expires" => time() + (5 * 60),
         "path" => "/",
         "httponly" => true,
         "samesite" => "Lax"
     ]
 );
-
-// Simpan dalam MySQL
-$sql = "INSERT INTO permohonan
-(id, nama, no_ic, telefon, email, email_student,
-kelas, tarikh_keluar, tarikh_kembali, sebab)
-VALUES
-(1, :nama, :no_ic, :telefon, :email, :email_student,
-:kelas, :tarikh_keluar, :tarikh_kembali, :sebab)
-ON DUPLICATE KEY UPDATE
-nama = VALUES(nama),
-no_ic = VALUES(no_ic),
-telefon = VALUES(telefon),
-email = VALUES(email),
-email_student = VALUES(email_student),
-kelas = VALUES(kelas),
-tarikh_keluar = VALUES(tarikh_keluar),
-tarikh_kembali = VALUES(tarikh_kembali),
-sebab = VALUES(sebab)";
-
-$stmt = $pdo->prepare($sql);
-$stmt->execute($data);
 
 // Kembali ke index
 header("Location: index.php");
