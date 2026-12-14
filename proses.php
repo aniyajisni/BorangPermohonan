@@ -112,6 +112,34 @@ setcookie(
     ]
 );
 
+// Simpan atau kemas kini dalam MySQL (untuk id = 1)
+$stmtCheck = $pdo->query("SELECT id FROM permohonan WHERE id = 1");
+
+if ($stmtCheck->fetch()) {
+    $sql = "UPDATE permohonan SET
+                nama = :nama,
+                no_ic = :no_ic,
+                telefon = :telefon,
+                email = :email,
+                email_student = :email_student,
+                kelas = :kelas,
+                tarikh_keluar = :tarikh_keluar,
+                tarikh_kembali = :tarikh_kembali,
+                sebab = :sebab
+            WHERE id = 1";
+} else {
+    $sql = "INSERT INTO permohonan (
+                id, nama, no_ic, telefon, email, email_student,
+                kelas, tarikh_keluar, tarikh_kembali, sebab
+            ) VALUES (
+                1, :nama, :no_ic, :telefon, :email, :email_student,
+                :kelas, :tarikh_keluar, :tarikh_kembali, :sebab
+            )";
+}
+
+$stmt = $pdo->prepare($sql);
+$stmt->execute($data);
+
 // Kembali ke index
 header("Location: index.php");
 exit;
